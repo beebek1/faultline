@@ -1,6 +1,6 @@
 import 'package:faultline/app.dart';
 import 'package:flutter/widgets.dart';
 
-void main(){
-    runApp(MyApp());
+void main() {
+  runApp(MyApp());
 }

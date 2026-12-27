@@ -1,4 +1,4 @@
-import 'package:faultline/pages/dashboard_page.dart';
+import 'package:faultline/pages/navigation_page.dart';
 import 'package:faultline/pages/login_page.dart';
 import 'package:faultline/pages/signup_page.dart';
 import 'package:faultline/pages/splash_screen_page.dart';
@@ -11,11 +11,12 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+
       initialRoute: '/',
       routes: {
         '/login': (context) => const LoginPage(),
         '/': (context) => SplashScreen(next: const SignupPage()),
-        '/dashboard': (context) => const DashboardPage(),
+        '/dashboard': (context) => const NavigationPage(),
       },
     );
   }
