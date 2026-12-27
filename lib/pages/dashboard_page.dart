@@ -11,6 +11,7 @@ class _DashboardPageState extends State<DashboardPage> {
   final int _upCounter = 1;
   final int _downCounter = 5;
   final int _checkCounter = 3;
+  final String _distruptedPlace = 'Bhrikuti';
 
   @override
   Widget build(BuildContext context) {
@@ -52,32 +53,84 @@ class _DashboardPageState extends State<DashboardPage> {
                   ),
                 ],
               ),
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(
-                    child: _buildStatusCard(
-                      count: _upCounter,
-                      label: 'Up',
-                      bgColor: const Color(0xFFE4F5EA),
-                      textColor: const Color(0xFF1C6B3A),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildStatusCard(
+                          count: _upCounter,
+                          label: 'Up',
+                          bgColor: const Color(0xFFE4F5EA),
+                          textColor: const Color(0xFF1C6B3A),
+                          icon: Icon(
+                            Icons.thumb_up_alt_outlined,
+                            color: const Color(0xFF1C6B3A),
+                            size: 25,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildStatusCard(
+                          count: _downCounter,
+                          label: 'Down',
+                          bgColor: const Color(0xFFFDECE2),
+                          textColor: const Color(0xFF9C3D0A),
+                          icon: Icon(
+                            Icons.thumb_down_alt_outlined,
+                            color: const Color(0xFF9C3D0A),
+                            size: 25,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildStatusCard(
+                          count: _checkCounter,
+                          label: 'Hold',
+                          bgColor: const Color(0xFFE7EEFC),
+                          textColor: const Color(0xFF2455A8),
+                          icon: Icon(
+                            Icons.timelapse,
+                            color: const Color(0xFF2455A8),
+                            size: 25,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildStatusCard(
-                      count: _downCounter,
-                      label: 'Down',
-                      bgColor: const Color(0xFFFDECE2),
-                      textColor: const Color(0xFF9C3D0A),
+                  SizedBox(height: 20),
+                  Container(
+                    padding: EdgeInsets.only(left: 8, right: 8),
+                    height: 50,
+                    width: 500,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      color: const Color(0xFFffd97a),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildStatusCard(
-                      count: _checkCounter,
-                      label: 'Check',
-                      bgColor: const Color(0xFFE7EEFC),
-                      textColor: const Color(0xFF2455A8),
+                    child: Row(
+                      children: [
+                        Icon(Icons.bolt_outlined),
+                        SizedBox(width: 3),
+                        Text("Electricity Distruption in "),
+                        Text(
+                          _distruptedPlace,
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        TextButton(
+                          onPressed: () {},
+                          style: TextButton.styleFrom(
+                            iconColor: const Color(0xFF3D2e00),
+                            foregroundColor: const Color(0xFF3D2e00),
+                          ),
+                          child: Row(
+                            children: [Text('View'), Icon(Icons.arrow_forward)],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -94,36 +147,44 @@ class _DashboardPageState extends State<DashboardPage> {
     required String label,
     required Color bgColor,
     required Color textColor,
+    required Widget icon,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      padding: const EdgeInsets.only(top: 7, bottom: 7, left: 10),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(17),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          Text(
-            '$count',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: textColor,
-            ),
-          ),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown, // Prevents wrapping if text gets wide on small screens
-            child: Text(
-              '● $label',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: textColor,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '$count',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: textColor,
+                ),
               ),
-            ),
+              const SizedBox(height: 1),
+              FittedBox(
+                fit: BoxFit.scaleDown, // Prevents wrapping if text gets wide on small screens
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: textColor,
+                  ),
+                ),
+              ),
+            ],
           ),
+          icon,
         ],
       ),
     );
