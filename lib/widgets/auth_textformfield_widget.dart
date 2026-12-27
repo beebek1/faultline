@@ -51,7 +51,9 @@ class _AuthTextFormFieldState extends State<AuthTextFormField> {
                     isObscure = !isObscure;
                   });
                 },
-                icon: widget.suffixIcon ?? Icon(Icons.visibility),
+                icon: Icon(
+                  !isObscure ? Icons.visibility : Icons.visibility_off,
+                ),
               )
             : widget.suffixIcon,
       ),
@@ -59,7 +61,7 @@ class _AuthTextFormFieldState extends State<AuthTextFormField> {
       validator: (value) {
         if (widget.isPassword) return null;
         if (value == null || value.isEmpty) {
-          return "please enter a number";
+          return "please enter password";
         }
         return null;
       },

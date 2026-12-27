@@ -1,9 +1,10 @@
-import 'package:faultline/pages/dashboard_page.dart';
 import 'package:faultline/pages/signup_page.dart';
-import 'package:faultline/widgets/auth_textformfield_widget.dart';
 import 'package:faultline/widgets/button_widget.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:faultline/widgets/wave_header.dart';
 import 'package:material_ui/material_ui.dart';
+
+const _teal = Color(0xFF1f7a8c);
+const _slate = Color(0xFF64748B);
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -13,148 +14,164 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  // controller
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
-  final _gap = SizedBox(height: 20);
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  bool hidePassword = true;
+  bool rememberMe = false;
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  // Underline style used by both text fields
+  InputDecoration _decoration(String hint, IconData icon, {Widget? suffix}) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(color: _slate),
+      prefixIcon: Icon(icon, color: _slate),
+      suffixIcon: suffix,
+      enabledBorder: const UnderlineInputBorder(
+        borderSide: BorderSide(color: Color(0xFF94a3b8)),
+      ),
+      focusedBorder: const UnderlineInputBorder(
+        borderSide: BorderSide(color: _teal, width: 2),
+      ),
+    );
+  }
+
+  Widget _label(String text) {
+    return Text(
+      text,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 255, 255, 255),
+      backgroundColor: Colors.white,
       body: SingleChildScrollView(
-        child: SafeArea(
-          child: Padding(
-            padding: EdgeInsetsGeometry.all(30),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset(
-                  'assets/logos/faultline_static_logo.png',
-                  width: 80,
-                  height: 100,
-                ),
-                Text(
-                  'Welcome back',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 15),
-                Text(
-                  'Enter your credentials to access your dashboard',
-                  style: TextStyle(color: const Color(0xFF64748B)),
-                ),
-                _gap,
-                _gap,
-                _gap,
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    '  Email Address',
-                    style: TextStyle(
-                      color: const Color(0xFF64748B),
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                AuthTextFormField(
-                  controller: emailController,
-                  hintText: "abc@email.com",
-                  prefixIcon: Icon(Icons.email_outlined),
-                ),
-                _gap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const WaveHeader(),
 
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(30, 10, 30, 30),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '  Password',
+                    // Title with a short line under it
+                    const Text(
+                      'Sign in',
                       style: TextStyle(
-                        color: const Color(0xFF64748B),
+                        fontSize: 32,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Text(
-                      'Forgot Password?',
-                      style: TextStyle(
-                        color: const Color(0xFF1f7a8c),
-                        fontWeight: FontWeight.w500,
+                    Container(width: 80, height: 3, color: _teal),
+                    const SizedBox(height: 30),
+
+                    _label('Email'),
+                    TextField(
+                      textAlignVertical: TextAlignVertical.center,
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: _decoration(
+                        'abc@email.com',
+                        Icons.email_outlined,
                       ),
                     ),
-                  ],
-                ),
-                AuthTextFormField(
-                  controller: passwordController,
-                  hintText: "* * * * * * * * * *",
-                  isPassword: true,
-                  prefixIcon: Icon(Icons.password),
-                  suffixIcon: Icon(Icons.visibility),
-                ),
-                _gap,
+                    const SizedBox(height: 20),
 
-                StylishButton(
-                  text: "Login",
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (context) => DashboardPage()),
-                    );
-                  },
-                ),
-
-                _gap,
-
-                Row(
-                  children: [
-                    Expanded(child: Divider(color: const Color(0xFF94a3b8))),
-                    Padding(
-                      padding: EdgeInsetsGeometry.symmetric(horizontal: 12),
-                      child: Text(
-                        "or continue with",
-                        style: TextStyle(
-                          color: const Color.fromARGB(255, 117, 136, 163),
+                    _label('Password'),
+                    TextField(
+                      textAlignVertical: TextAlignVertical.center,
+                      controller: passwordController,
+                      obscureText: hidePassword,
+                      decoration: _decoration(
+                        '••••••••',
+                        Icons.lock_outline,
+                        suffix: IconButton(
+                          icon: Icon(
+                            hidePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            color: _slate,
+                          ),
+                          onPressed: () {
+                            setState(() => hidePassword = !hidePassword);
+                          },
                         ),
                       ),
                     ),
-                    Expanded(child: Divider(color: const Color(0xFF94a3b8))),
-                  ],
-                ),
-                _gap,
-                _gap,
-                _gap,
+                    const SizedBox(height: 10),
 
-                StylishButton(
-                  text: "Continue with Google",
-                  onPressed: () {},
-                  backgroundColor: const Color.fromARGB(255, 255, 255, 255),
-                  foregroundColor: Colors.black,
-                  icon: FaIcon(FontAwesomeIcons.googlePlusG),
-                ),
-
-                _gap,
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text("Don't have an account ? "),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const SignupPage(),
+                    // Remember me + Forgot password
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: rememberMe,
+                          activeColor: _teal,
+                          onChanged: (value) {
+                            setState(() => rememberMe = value ?? false);
+                          },
+                        ),
+                        const Text('Remember Me'),
+                        const Spacer(),
+                        TextButton(
+                          onPressed: () {},
+                          child: const Text(
+                            'Forgot Password?',
+                            style: TextStyle(color: _teal),
                           ),
-                        );
-                      },
-                      child: Text(
-                        "Register",
-                        style: TextStyle(color: const Color(0xFF1f7a8c)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 40),
+
+                    SizedBox(
+                      width: double.infinity,
+                      child: StylishButton(
+                        text: 'Sign in',
+                        onPressed: () {
+                          Navigator.pushNamed(context, '/dashboard');
+                        },
                       ),
+                    ),
+                    const SizedBox(height: 15),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text("Don't have an account?"),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const SignupPage(),
+                              ),
+                            );
+                          },
+                          child: const Text(
+                            'Sign up',
+                            style: TextStyle(color: _teal),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

@@ -66,6 +66,7 @@ flutter:
   assets:
     - assets/faultline_splash.zip
     - assets/logos/faultline_static_logo.png
+    - assets/logos/faultline_logo_white.png
     - assets/images/informed.png
     - assets/images/impact.png
     - assets/images/ahead.png
