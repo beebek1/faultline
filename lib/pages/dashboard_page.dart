@@ -138,7 +138,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     child: Text(
                       'Outages happen. \nUncertainty doesn\'t have to.',
                       style: TextStyle(
-                        fontSize: 27,
+                        fontSize: 26,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
@@ -221,7 +221,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     ),
                     SizedBox(height: 20),
                     Container(
-                      padding: EdgeInsets.only(left: 8, right: 8),
+                      padding: EdgeInsets.only(left: 5, right: 5),
                       height: 50,
                       width: 500,
                       decoration: BoxDecoration(
@@ -233,10 +233,7 @@ class _DashboardPageState extends State<DashboardPage> {
                           Icon(Icons.bolt_outlined),
                           SizedBox(width: 3),
                           Text("Electricity Distruption in "),
-                          Text(
-                            _distruptedLocation,
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
+                          Text(_distruptedLocation),
                           TextButton(
                             onPressed: () {},
                             style: TextButton.styleFrom(
