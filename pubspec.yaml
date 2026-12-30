@@ -35,10 +35,21 @@ flutter:
     - assets/images/ahead.png
 
   fonts:
-    - family: SpaceGrotesk
+    - family: JakartaSans
       fonts:
-        - asset: assets/fonts/SpaceGrotesk-Bold.ttf
-          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+
+    - family: JakartaSans-Bold
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+
+    - family: JakartaSans-SemiBold
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+
+    - family: JakartaSans-ExtraBold
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
 
 flutter_native_splash:
   android_12:

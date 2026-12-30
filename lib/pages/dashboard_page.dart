@@ -112,6 +112,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     "Outages happen.\nUncertainty doesn't have to.",
                     style: TextStyle(
                       fontSize: 26,
+                      fontFamily: 'PlusJakartaSans-Bold',
                       height: 1.25,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -150,6 +151,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
+                  fontFamily: 'PlusJakartaSans-SemiBold',
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,

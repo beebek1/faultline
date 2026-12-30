@@ -11,7 +11,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(fontFamily: 'SpaceGrotesk'),
+      theme: ThemeData(fontFamily: 'JakartaSans-SemiBold'),
 
       initialRoute: '/',
       routes: {
