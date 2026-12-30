@@ -1,15 +1,16 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _teal = Color(0xFF1D525C);
-const _darkTeal = Color(0xFF18434A);
-const _softTeal = Color(0xFFE3EFF1);
-const _paleTeal = Color(0xFFF1F6F7);
-const _grey = Color(0xFF4D6469);
-const _alertRed = Color(0xFF9C3D0A);
-const _border = Color(0xFFDBE7E9);
+// One hue, several shades
+const _teal900 = Color(0xFF0F2F36);
+const _teal700 = Color(0xFF1D525C);
+const _teal500 = Color(0xFF3B7C87);
+const _teal300 = Color(0xFF93BBC2);
+const _teal100 = Color(0xFFDCEBED);
+const _teal50 = Color(0xFFF3F8F9);
+const _grey = Color(0xFF5B7176);
+const _alert = Color(0xFF9C3D0A);
 
-// One row in the service list
 class Service {
   const Service(this.short, this.name, this.status, this.group, this.reports);
 
@@ -36,7 +37,7 @@ class _DashboardPageState extends State<DashboardPage> {
   String filter = 'All';
   String query = '';
 
-  final List<String> locations = [
+  static const locations = [
     'Kathmandu',
     'Lalitpur',
     'Bhaktapur',
@@ -47,56 +48,89 @@ class _DashboardPageState extends State<DashboardPage> {
     'Gokarneshwor',
   ];
 
-  final List<Service> services = const [
-    Service(
-      'NEA',
-      'Nepal Electricity Authority',
-      'Currently up in your area',
-      'Up',
-      6,
-    ),
+  // Sample data
+  static const services = [
+    Service('NEA', 'Nepal Electricity Authority', 'Up in your area', 'Up', 6),
     Service('WL', 'Worldlink', 'Power outage reported', 'Down', 34),
-    Service(
-      'NT',
-      'Nepal Telecom',
-      'Potential outage, verifying...',
-      'Checking',
-      34,
-    ),
-    Service(
-      'NT',
-      'Nepal Telecom',
-      'Potential outage, verifying...',
-      'Checking',
-      34,
-    ),
+    Service('NT', 'Nepal Telecom', 'Verifying possible outage', 'Checking', 34),
+    Service('VN', 'Vianet', 'Up in your area', 'Up', 2),
+    Service('NC', 'Ncell', 'Up in your area', 'Up', 4),
+    Service('KU', 'KUKL Water', 'Supply disruption reported', 'Down', 12),
   ];
 
   int _count(String group) => services.where((s) => s.group == group).length;
 
   @override
   Widget build(BuildContext context) {
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // With extendBody, this equals the height of the bottom nav
+    final navSpace = typing ? 0.0 : MediaQuery.paddingOf(context).bottom;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light, // white clock and battery icons
+      value: typing ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3F8F9),
-        extendBody: true, // lets the page scroll behind the floating bar
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 120),
+        backgroundColor: _teal50,
+        body: Column(
+          children: [
+            typing
+                ? SizedBox(height: MediaQuery.paddingOf(context).top)
+                : _buildTop(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: _buildSearch(),
+            ),
+            Expanded(child: _buildServiceList(navSpace)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTop() {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_teal900, _teal700],
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
           child: Column(
             children: [
-              _buildTop(),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  children: [
-                    _buildSearch(),
-                    const SizedBox(height: 12),
-                    _buildServiceList(),
-                  ],
+              _buildHeader(),
+              // Short phones skip the headline so the list keeps its space
+              if (MediaQuery.sizeOf(context).height >= 700) ...[
+                const SizedBox(height: 24),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    "Outages happen.\nUncertainty doesn't have to.",
+                    style: TextStyle(
+                      fontSize: 26,
+                      height: 1.25,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
+              ],
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  _buildStatus('Up', _teal300),
+                  const SizedBox(width: 8),
+                  _buildStatus('Down', const Color(0xFFF0A37F)),
+                  const SizedBox(width: 8),
+                  _buildStatus('Checking', _teal100),
+                ],
               ),
+              const SizedBox(height: 8),
+              _buildAlert(),
             ],
           ),
         ),
@@ -104,56 +138,9 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  // Teal background, header and the card that overlaps it
-  Widget _buildTop() {
-    return Stack(
-      children: [
-        // The teal stops 80px above the bottom, halfway down the card
-        const Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 80,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: _teal,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
-            ),
-          ),
-        ),
-        SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeader(),
-                const SizedBox(height: 28),
-                const Text(
-                  "Outages happen.\nUncertainty doesn't have to.",
-                  style: TextStyle(
-                    fontSize: 24,
-                    height: 1.35,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                _buildStatusSummary(),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildHeader() {
     return Row(
       children: [
-        const Icon(Icons.location_on_outlined, color: Colors.white),
-        const SizedBox(width: 8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,16 +150,16 @@ class _DashboardPageState extends State<DashboardPage> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
                   color: Colors.white,
                 ),
               ),
               GestureDetector(
                 onTap: () {}, // TODO: relocate
                 child: Text(
-                  'Updated $_lastUpdate ago · Relocate',
-                  style: const TextStyle(fontSize: 12, color: Colors.white70),
+                  'Updated $_lastUpdate ago. Relocate',
+                  style: const TextStyle(fontSize: 12, color: _teal300),
                 ),
               ),
             ],
@@ -180,91 +167,52 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
         IconButton(
           onPressed: () {},
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white.withValues(alpha: 0.16),
-          ),
           icon: const Icon(Icons.notifications_none, color: Colors.white),
         ),
-        const SizedBox(width: 8),
         IconButton(
           onPressed: () {},
-          style: IconButton.styleFrom(backgroundColor: Colors.white),
-          icon: const Icon(Icons.person_outline, color: _darkTeal),
+          style: IconButton.styleFrom(backgroundColor: _teal500),
+          icon: const Icon(Icons.person_outline, color: Colors.white),
         ),
       ],
     );
   }
 
-  Widget _buildStatusSummary() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.10),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              _buildStatusBox('Up', const Color(0xFF2F7480)),
-              const SizedBox(width: 8),
-              _buildStatusBox('Down', const Color(0xFFB4532A)),
-              const SizedBox(width: 8),
-              _buildStatusBox('Checking', const Color(0xFF9AACB0)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          _buildAlert(),
-        ],
-      ),
-    );
-  }
-
-  // Tap a box to filter the list, tap it again to show everything
-  Widget _buildStatusBox(String label, Color dotColor) {
+  // Tap to filter, tap again to show all
+  Widget _buildStatus(String label, Color dot) {
     final selected = filter == label;
 
     return Expanded(
       child: GestureDetector(
-        onTap: () => setState(() => filter = selected ? 'All' : label),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          setState(() => filter = selected ? 'All' : label);
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: _paleTeal,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: selected ? _teal : Colors.transparent,
-              width: 2,
-            ),
+            color: selected ? _teal500 : Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 '${_count(label)}',
                 style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
                 ),
               ),
               Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircleAvatar(radius: 4, backgroundColor: dotColor),
+                  CircleAvatar(radius: 3, backgroundColor: dot),
                   const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12),
-                    ),
+                  Text(
+                    label,
+                    style: const TextStyle(fontSize: 12, color: _teal100),
                   ),
                 ],
               ),
@@ -277,39 +225,24 @@ class _DashboardPageState extends State<DashboardPage> {
 
   Widget _buildAlert() {
     return Material(
-      color: _softTeal,
-      borderRadius: BorderRadius.circular(16),
+      color: _teal100,
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: () {}, // TODO: open the incident
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(
             children: [
-              const Icon(Icons.bolt_outlined, size: 20, color: _darkTeal),
-              const SizedBox(width: 10),
+              const Icon(Icons.bolt_outlined, size: 18, color: _teal900),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    text: 'Electricity disruption in ',
-                    children: [
-                      TextSpan(
-                        text: _disruptedLocation,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                  style: const TextStyle(fontSize: 12, color: _darkTeal),
+                child: Text(
+                  'Electricity disruption in $_disruptedLocation',
+                  style: const TextStyle(fontSize: 13, color: _teal900),
                 ),
               ),
-              const Text(
-                'View →',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: _darkTeal,
-                ),
-              ),
+              const Icon(Icons.chevron_right, size: 18, color: _teal700),
             ],
           ),
         ),
@@ -319,21 +252,22 @@ class _DashboardPageState extends State<DashboardPage> {
 
   Widget _buildSearch() {
     return Container(
-      padding: const EdgeInsets.all(4),
+      height: 46,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _border),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _teal100),
       ),
       child: Row(
         children: [
           Expanded(
             child: TextField(
               onChanged: (value) => setState(() => query = value),
+              style: const TextStyle(fontSize: 14),
               textAlignVertical: TextAlignVertical.center,
               decoration: const InputDecoration(
                 hintText: 'Search services',
-                prefixIcon: Icon(Icons.search, color: _grey),
+                prefixIcon: Icon(Icons.search, size: 20, color: _grey),
                 border: InputBorder.none,
                 isDense: true,
               ),
@@ -346,24 +280,15 @@ class _DashboardPageState extends State<DashboardPage> {
               for (final location in locations)
                 PopupMenuItem(value: location, child: Text(location)),
             ],
-            child: Container(
-              height: 44,
+            child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: _softTeal,
-                borderRadius: BorderRadius.circular(14),
-              ),
               child: Row(
                 children: [
                   Text(
                     selectedLocation,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: _darkTeal,
-                    ),
+                    style: const TextStyle(fontSize: 13, color: _teal700),
                   ),
-                  const Icon(Icons.keyboard_arrow_down, color: _darkTeal),
+                  const Icon(Icons.expand_more, size: 18, color: _teal700),
                 ],
               ),
             ),
@@ -373,117 +298,113 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  Widget _buildServiceList() {
-    final shown = services.where((s) {
-      final matchesFilter = filter == 'All' || s.group == filter;
-      final matchesSearch = s.name.toLowerCase().contains(
-        query.trim().toLowerCase(),
-      );
-      return matchesFilter && matchesSearch;
-    }).toList();
+  Widget _buildServiceList(double navSpace) {
+    final search = query.trim().toLowerCase();
+    final shown = services
+        .where(
+          (s) =>
+              (filter == 'All' || s.group == filter) &&
+              s.name.toLowerCase().contains(search),
+        )
+        .toList();
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: _border),
-      ),
-      child: Column(
-        children: [
-          if (shown.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(20),
-              child: Text('No services match.'),
+    return ListView(
+      primary: false,
+      // Rows scroll behind the nav, and the last one clears it
+      padding: EdgeInsets.fromLTRB(16, 8, 16, navSpace + 16),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(bottom: 10),
+          child: Text(
+            'Services near you',
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: _teal900,
             ),
-          for (final service in shown) ...[
-            _buildServiceRow(service),
-            const Divider(height: 1, color: _paleTeal),
-          ],
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              TextButton(
-                onPressed: () {},
-                child: const Text('More info', style: TextStyle(color: _teal)),
-              ),
-              TextButton(
-                onPressed: () {},
-                child: const Text(
-                  'Show more →',
-                  style: TextStyle(color: _teal, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
           ),
-        ],
-      ),
+        ),
+        if (shown.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Text('No services match.', textAlign: TextAlign.center),
+          ),
+        for (final service in shown) _buildServiceRow(service),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            TextButton(
+              onPressed: () {},
+              child: const Text('More info', style: TextStyle(color: _teal700)),
+            ),
+            TextButton(
+              onPressed: () {},
+              child: const Text('Show more', style: TextStyle(color: _teal700)),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
   Widget _buildServiceRow(Service service) {
-    // Only outages get the red-orange colour
     final isDown = service.group == 'Down';
-    final color = isDown ? _alertRed : _darkTeal;
+    final accent = isDown ? _alert : _teal700;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: _paleTeal,
-              borderRadius: BorderRadius.circular(14),
-            ),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        child: ListTile(
+          onTap: () {}, // TODO: open service details
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          leading: CircleAvatar(
+            radius: 23,
+            backgroundColor: _teal100,
             child: Text(
               service.short,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: color,
+                color: accent,
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  service.name,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  service.status,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDown ? _alertRed : _grey,
-                  ),
-                ),
-              ],
+          title: Text(
+            service.name,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: _teal900,
             ),
           ),
-          const SizedBox(width: 8),
-          Column(
+          subtitle: Text(
+            service.status,
+            style: TextStyle(fontSize: 13, color: isDown ? _alert : _grey),
+          ),
+          trailing: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                service.reports.toString().padLeft(2, '0'),
+                '${service.reports}',
                 style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: color,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: accent,
                 ),
               ),
-              Text('reports', style: TextStyle(fontSize: 11, color: color)),
+              const Text(
+                'reports',
+                style: TextStyle(fontSize: 11, color: _grey),
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
