@@ -203,6 +203,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 '${_count(label)}',
                 style: const TextStyle(
                   fontSize: 28,
+                  fontFamily: 'PlusJakartaSans-ExtraBold',
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
